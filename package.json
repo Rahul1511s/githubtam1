@@ -1,0 +1,48 @@
+{
+  "name": "pg-finder-backend",
+  "version": "1.0.0",
+  "description": "Backend API for PG Finder application with multi-role authentication",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "kill-port": "for /f \"tokens=5\" %a in ('netstat -ano ^| findstr :5000') do taskkill /F /PID %a 2>nul & exit 0",
+    "dev": "npm run kill-port & nodemon server.js",
+    "seed:admin": "node seeds/adminSeed.js",
+    "record:scm:pass": "node scripts/scm-pass.js",
+    "record:scm:fail": "node scripts/scm-fail.js",
+    "record:scm:check": "node scripts/scm-check.js",
+    "record:dynamic:pass": "node scripts/dynamic-pass.js",
+    "record:dynamic:fail": "node scripts/dynamic-fail.js"
+  },
+  "keywords": [
+    "pg",
+    "finder",
+    "rest-api",
+    "express",
+    "mongodb"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@googlemaps/google-maps-services-js": "^3.4.2",
+    "antigravity": "^0.0.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.0.0",
+    "multer": "^2.0.2",
+    "nodemailer": "^8.0.5",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.0",
+    "nodemon": "^3.0.2"
+  }
+}

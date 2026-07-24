@@ -1,0 +1,288 @@
+# PG Finder API Testing Guide
+# Install "REST Client" extension in VS Code to run these requests directly
+# Or copy the curl commands to your terminal
+
+### Variables
+@baseUrl = http://localhost:5000
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY3YTc4ZjNiNGQyZTFhMjM0YjU2Nzg5MCIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTczOTAwMDAwMCwiZXhwIjoxNzM5MDAzNjAwfQ.abc123xyz
+@tenantToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ODg2NDIzYmJjMWZkNDEyYjgzNjcxNiIsInJvbGUiOiJ0ZW5hbnQiLCJpYXQiOjE3NzA1NDYyNTEsImV4cCI6MTc3MDU0OTg1MX0.S1gf_bK7z0JIn2_sB-6zM7XV998h0WWC08XAcZEPUFo
+
+@ownerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ODg2NDgyYmJjMWZkNDEyYjgzNjcxYSIsInJvbGUiOiJvd25lciIsImlhdCI6MTc3MDU0NzEzNiwiZXhwIjoxNzcwNTUwNzM2fQ.8QusJPRAj0YijbdF93GuHWlQ0_fMl8w-1XfC7IaFfio
+
+###############################################
+# 1. HEALTH CHECK
+###############################################
+
+### Health Check
+GET {{baseUrl}}/health
+
+###############################################
+# 2. AUTHENTICATION
+###############################################
+
+### Admin Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@pgfinder.com",
+  "password": "Admin@123"
+}
+
+### Register Tenant
+POST {{baseUrl}}/api/auth/register/tenant
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "Test@123",
+  "age": 25,
+  "gender": "male"
+}
+
+### Tenant Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "Test@123"
+}
+
+### Register Owner
+POST {{baseUrl}}/api/auth/register/owner
+Content-Type: application/json
+
+{
+  "email": "owner@example.com",
+  "password": "Owner@123",
+  "age": 35,
+  "gender": "male",
+  "ownerName": "Property Owner",
+  "verificationId": "AADHAR123456",
+  "phoneNumber": "9876543210"
+}
+
+### Owner Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "owner@example.com",
+  "password": "Owner@123"
+}
+
+### Get Current User Profile
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{tenantToken}}
+
+###############################################
+# 3. OWNER ENDPOINTS (Create Listing First)
+###############################################
+
+### Create PG Listing (Owner)
+POST {{baseUrl}}/api/owner/listings
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "title": "Comfortable PG near Metro Station",
+  "description": "Well-maintained PG with all modern amenities. Close to metro station and market.",
+  "price": 8000,
+  "location": {
+    "address": "123 Main Street, Andheri West",
+    "city": "Mumbai"
+  },
+  "amenities": ["wifi", "ac", "laundry", "parking"],
+  "messOptions": ["veg", "non-veg"],
+  "genderPreference": "any",
+  "vacancyStatus": "available",
+  "images": ["https://example.com/image1.jpg"]
+}
+
+### Get Owner's Listings
+//GET {{baseUrl}}/api/owner/listings
+//Authorization: Bearer {{ownerToken}}
+
+### Create PG Listing (Owner)
+POST {{baseUrl}}/api/owner/listings
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "title": "Comfortable PG near Metro Station",
+  "description": "Well-maintained PG with all modern amenities",
+  "price": 8000,
+  "location": {
+    "address": "123 Main Street, Andheri West",
+    "city": "Mumbai"
+  },
+  "amenities": ["wifi", "ac", "laundry"],
+  "messOptions": ["veg", "non-veg"],
+  "genderPreference": "any",
+  "vacancyStatus": "available"
+}
+
+### Update PG Listing (replace :id with actual listing ID)
+
+//PUT {{baseUrl}}/api/owner/listings/:id
+//Authorization: Bearer {{ownerToken}}
+//Content-Type: application/json
+
+//{
+  //"price": 9000,
+  //"vacancyStatus": "available"
+//}
+
+### Get Owner's Booking Requests
+GET {{baseUrl}}/api/owner/requests
+Authorization: Bearer {{ownerToken}}
+
+### Accept Booking Request (replace :id with request ID)
+POST {{baseUrl}}/api/owner/requests/:id/accept
+Authorization: Bearer {{ownerToken}}
+
+### Reject Booking Request (replace :id with request ID)
+POST {{baseUrl}}/api/owner/requests/:id/reject
+Authorization: Bearer {{ownerToken}}
+
+### Get Owner's Reviews
+GET {{baseUrl}}/api/owner/reviews
+Authorization: Bearer {{ownerToken}}
+
+### Get Owner's Complaints
+GET {{baseUrl}}/api/owner/complaints
+Authorization: Bearer {{ownerToken}}
+
+### Resolve Complaint (replace :id with complaint ID)
+PUT {{baseUrl}}/api/owner/complaints/:id/resolve
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "resolutionNote": "Issue has been fixed. New AC installed."
+}
+
+###############################################
+# 4. TENANT ENDPOINTS
+###############################################
+
+### Get All PG Listings (Public)
+GET {{baseUrl}}/api/pg
+
+### Get PG Listings with Filters
+GET {{baseUrl}}/api/pg?city=Mumbai&minPrice=5000&maxPrice=10000&amenities=wifi,ac&messOptions=veg
+
+### Get Nearby PG Listings (Google Maps)
+GET {{baseUrl}}/api/pg/nearby?address=Andheri%20Station,%20Mumbai&maxDistance=5
+
+### Get Nearby PG Listings by Coordinates
+GET {{baseUrl}}/api/pg/nearby?lat=19.1136&lng=72.8697&maxDistance=3
+
+### Get Single PG Listing (replace :id with listing ID)
+GET {{baseUrl}}/api/pg/:id
+
+### Send Booking Request (Tenant)
+POST {{baseUrl}}/api/requests
+Authorization: Bearer {{tenantToken}}
+Content-Type: application/json
+
+{
+  "listingId": "replace_with_actual_listing_id"
+}
+
+### Get My Booking Requests (Tenant)
+GET {{baseUrl}}/api/requests
+Authorization: Bearer {{tenantToken}}
+
+### Submit Review (Tenant - requires accepted booking)
+POST {{baseUrl}}/api/reviews
+Authorization: Bearer {{tenantToken}}
+Content-Type: application/json
+
+{
+  "listingId": "replace_with_listing_id",
+  "rating": 5,
+  "comment": "Excellent PG! Very clean and well-maintained. Owner is very cooperative."
+}
+
+### Get Reviews for a Listing
+GET {{baseUrl}}/api/reviews?listingId=replace_with_listing_id
+
+### File Complaint (Tenant)
+POST {{baseUrl}}/api/complaints
+Authorization: Bearer {{tenantToken}}
+Content-Type: application/json
+
+{
+  "listingId": "replace_with_listing_id",
+  "description": "AC not working properly. Needs immediate attention.",
+  "images": ["https://example.com/evidence.jpg"]
+}
+
+### Get My Complaints (Tenant)
+GET {{baseUrl}}/api/complaints
+Authorization: Bearer {{tenantToken}}
+
+###############################################
+# 5. ADMIN ENDPOINTS
+###############################################
+
+### Get Platform Metrics
+GET {{baseUrl}}/api/admin/metrics
+Authorization: Bearer {{adminToken}}
+
+### Get All Users
+GET {{baseUrl}}/api/admin/users
+Authorization: Bearer {{adminToken}}
+
+### Get Users with Filters
+GET {{baseUrl}}/api/admin/users?role=tenant&isActive=true&page=1&limit=10
+Authorization: Bearer {{adminToken}}
+
+### Suspend User (replace :id with user ID)
+POST {{baseUrl}}/api/admin/users/:id/suspend
+Authorization: Bearer {{adminToken}}
+
+### Activate User (replace :id with user ID)
+POST {{baseUrl}}/api/admin/users/:id/activate
+Authorization: Bearer {{adminToken}}
+
+### Delete User (replace :id with user ID)
+DELETE {{baseUrl}}/api/admin/users/:id
+Authorization: Bearer {{adminToken}}
+
+### Get All Listings (Admin)
+GET {{baseUrl}}/api/admin/listings
+Authorization: Bearer {{adminToken}}
+
+### Delete Listing (replace :id with listing ID)
+DELETE {{baseUrl}}/api/admin/listings/:id
+Authorization: Bearer {{adminToken}}
+
+### Get All Complaints (Admin)
+GET {{baseUrl}}/api/admin/complaints
+Authorization: Bearer {{adminToken}}
+
+### Get Complaints with Filters
+GET {{baseUrl}}/api/admin/complaints?status=open&page=1&limit=10
+Authorization: Bearer {{adminToken}}
+
+### Update Complaint (replace :id with complaint ID)
+PUT {{baseUrl}}/api/admin/complaints/:id
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "in-progress",
+  "adminNote": "Investigating the issue"
+}
+
+### Get Audit Logs
+GET {{baseUrl}}/api/admin/logs
+Authorization: Bearer {{adminToken}}
+
+### Get Audit Logs with Filters
+GET {{baseUrl}}/api/admin/logs?action=suspend_user&page=1&limit=20
+Authorization: Bearer {{adminToken}}
